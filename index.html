@@ -63,6 +63,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pips{flex-wrap:wrap}
 .bubble .lg{display:block;width:50%;height:auto;max-height:46px;object-fit:contain;margin:0 auto 8px}
 @media (max-width:480px){.bubble .lg{width:auto;height:22px;margin-bottom:4px}}
+.lbview{display:none;background:var(--snow);color:var(--night);border-radius:6px;padding:16px 18px;margin-top:4px}
+.lbshow .lbview{display:block}
+.lbshow .stage,.lbshow .card,.lbshow .pad{display:none!important}
+.lbview h2{font:14px/1.5 "Press Start 2P",monospace;margin:0 0 10px}
+.lbview .note{font-size:13px;color:#5a6785;margin:10px 0 0}
+.lbview button{margin-top:12px}
+.overlay #lbopen{background:#33415f;border-bottom-color:#1d2740}
+.boardmode main{max-width:1000px}
+.boardmode #lbback{display:none}
+.boardmode .lbview h2{font-size:clamp(16px,2.6vw,30px)}
+.boardmode .lb li{font-size:clamp(20px,3vw,38px);padding:10px 14px}
+.boardmode .lbview .note{font-size:clamp(13px,1.6vw,18px)}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
 @media (max-width:480px){h1{font-size:12px}.card p{font-size:17px}}
 </style>
@@ -70,6 +82,12 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
 <body>
 <main>
 <h1 data-i="title">Unwrap your Christmas wishes</h1>
+<div class="lbview" id="lbview">
+<h2 data-i="lbtitle"></h2>
+<div id="lbbody"></div>
+<p class="note" id="lbstamp"></p>
+<button id="lbback" type="button" data-i="back">Back</button>
+</div>
 <div class="stage">
 <canvas id="c" width="640" height="440" aria-label="Christmas brick game"></canvas>
 <div class="overlay" id="intro">
@@ -77,6 +95,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
 <p data-i="intro"></p>
 <input id="nick" maxlength="14" autocomplete="off" aria-label="Nickname">
 <button id="start" data-i="start">Start</button>
+<button id="lbopen" type="button" data-i="lbopen"></button>
 <p class="hint" data-i="hint"></p>
 <p class="hint" id="priv"></p>
 </div>
@@ -214,8 +233,8 @@ const WM=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKcAAAAuCAYAAABNqQn8AAA
 const SIGNS=[28,1328];
 const CARLOGO=new Image();CARLOGO.onload=()=>{CARLOGO.ok=1};CARLOGO.src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iRWJlbmVfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI0My41IiBoZWlnaHQ9IjQ1LjIiIHZpZXdCb3g9IjAgMCA0My41IDQ1LjIiPgogIDwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAzMC4yLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiAyLjEuMSBCdWlsZCAxKSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6ICNmZmY7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0yMS4zLDQ1LjJsMjAtMTYuN2MyLjYtMi4yLDMtNi4xLjgtOC43LTIuMi0yLjYtNi4xLTMtOC43LS44TDIsNDUuMmgxOS4zWiIvPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0yMi4yLDBMMi4yLDE2LjdjLTIuNiwyLjItMyw2LjEtLjgsOC43LDIuMiwyLjYsNi4xLDMsOC43LjhMNDEuNSwwaC0xOS4zWiIvPgo8L3N2Zz4=";
 const I={
-en:{title:"Unwrap your Christmas wishes",intro:"Drive and jump into the ten gift boxes to unwrap a wish. Each one is harder to reach than the last, and some move. You have 3 chances and 60 seconds. Dodge icy gaps and snowmen, or jump on a snowman to squash it. Every wish is worth 10 points. Lives left, squashed snowmen and, if you collect all ten, time left earn bonus points.",nick:"Your nickname",start:"Start",hint:"Arrow keys or A / D to drive, Space to jump",priv:"Please use a nickname, not your real name. Your nickname and game result (wishes, snowmen, chances left, time left and points) are saved in a Google Sheet for the leaderboard until 31 January 2027. Other players see your nickname and wishes collected. The game is hosted on GitHub; GitHub and Google (USA) receive your IP address when you play.",privlink:"Privacy policy",foot:"Happy holidays from SafeDriver Group",goal:"Unwrap all ten gifts before the clock runs out.",progress:n=>n+" of 10 wishes unwrapped.",win:"You unwrapped all ten. Merry Christmas and a happy new year from all of us at SafeDriver Group.",time:"Time’s up!",out:"Out of chances!",count:n=>"You unwrapped "+n+" of 10 wishes.",run:"This run",result:w=>w+"/10 wishes",runres:(w,p)=>w+"/10 wishes · "+p+" points",rank:(r,t)=>"Your rank: #"+r+" of "+t+" players",lb:"Leaderboard",lbload:"Loading leaderboard…",lberr:"The leaderboard is not available right now.",local:"Scores are saved on this device only.",wishes:n=>"Your wishes ("+n+")",again:"Play again",retry:"Try again",anon:"Player",gifts:"Gifts"},
-de:{title:"Pack deine Weihnachtswünsche aus",intro:"Fahre und spring gegen die zehn Geschenkboxen, um Wünsche auszupacken. Jede ist schwerer zu erreichen als die vorherige, und einige bewegen sich. Du hast 3 Chancen und 60 Sekunden. Weiche eisigen Lücken und Schneemännern aus oder spring auf einen Schneemann, um ihn zu plätten. Jeder Wunsch bringt 10 Punkte. Übrige Chancen, plattgemachte Schneemänner und, wenn du alle zehn sammelst, übrige Zeit bringen Bonuspunkte.",nick:"Dein Spitzname",start:"Start",hint:"Pfeiltasten oder A / D zum Fahren, Leertaste zum Springen",priv:"Bitte nutze einen Spitznamen statt deines echten Namens. Dein Spitzname und dein Spielergebnis (Wünsche, Schneemänner, übrige Chancen, übrige Zeit und Punkte) werden bis zum 31. Januar 2027 für die Bestenliste in einem Google Sheet gespeichert. Andere Spieler sehen deinen Spitznamen und die gesammelten Wünsche. Das Spiel wird bei GitHub gehostet; GitHub und Google (USA) erhalten beim Spielen deine IP-Adresse.",privlink:"Datenschutzerklärung",foot:"Frohe Feiertage von der SafeDriver Group",goal:"Pack alle zehn Geschenke aus, bevor die Zeit abläuft.",progress:n=>n+" von 10 Wünschen ausgepackt.",win:"Du hast alle zehn ausgepackt. Frohe Weihnachten und ein gutes neues Jahr von uns allen bei der SafeDriver Group.",time:"Die Zeit ist um!",out:"Keine Chancen mehr!",count:n=>"Du hast "+n+" von 10 Wünschen ausgepackt.",run:"Dieser Durchgang",result:w=>w+"/10 Wünsche",runres:(w,p)=>w+"/10 Wünsche · "+p+" Punkte",rank:(r,t)=>"Dein Rang: "+r+" von "+t+" Spielern",lb:"Bestenliste",lbload:"Bestenliste wird geladen…",lberr:"Die Bestenliste ist gerade nicht verfügbar.",local:"Punkte werden nur auf diesem Gerät gespeichert.",wishes:n=>"Deine Wünsche ("+n+")",again:"Nochmal spielen",retry:"Nochmal versuchen",anon:"Spieler",gifts:"Geschenke"}};
+en:{title:"Unwrap your Christmas wishes",intro:"Drive and jump into the ten gift boxes to unwrap a wish. Each one is harder to reach than the last, and some move. You have 3 chances and 60 seconds. Dodge icy gaps and snowmen, or jump on a snowman to squash it. Every wish is worth 10 points. Lives left, squashed snowmen and, if you collect all ten, time left earn bonus points.",nick:"Your nickname",start:"Start",hint:"Arrow keys or A / D to drive, Space to jump",priv:"Please use a nickname, not your real name. Your nickname and game result (wishes, snowmen, chances left, time left and points) are saved in a Google Sheet for the leaderboard until 31 January 2027. If you reach the top 10, your nickname and wishes collected are visible to anyone who opens the leaderboard, also on a screen. The game is hosted on GitHub; GitHub and Google (USA) receive your IP address when you play.",privlink:"Privacy policy",foot:"Happy holidays from SafeDriver Group",goal:"Unwrap all ten gifts before the clock runs out.",progress:n=>n+" of 10 wishes unwrapped.",win:"You unwrapped all ten. Merry Christmas and a happy new year from all of us at SafeDriver Group.",time:"Time’s up!",out:"Out of chances!",count:n=>"You unwrapped "+n+" of 10 wishes.",run:"This run",result:w=>w+"/10 wishes",runres:(w,p)=>w+"/10 wishes · "+p+" points",rank:(r,t)=>"Your rank: #"+r+" of "+t+" players",lb:"Leaderboard",lbopen:"Leaderboard",lbtitle:"Top 10",back:"Back",empty:"No results yet. Be the first!",updated:"Updated",notsaved:"Your result was not saved. Please wait a few seconds between games.",lbload:"Loading leaderboard…",lberr:"The leaderboard is not available right now.",local:"Scores are saved on this device only.",wishes:n=>"Your wishes ("+n+")",again:"Play again",retry:"Try again",anon:"Player",gifts:"Gifts"},
+de:{title:"Pack deine Weihnachtswünsche aus",intro:"Fahre und spring gegen die zehn Geschenkboxen, um Wünsche auszupacken. Jede ist schwerer zu erreichen als die vorherige, und einige bewegen sich. Du hast 3 Chancen und 60 Sekunden. Weiche eisigen Lücken und Schneemännern aus oder spring auf einen Schneemann, um ihn zu plätten. Jeder Wunsch bringt 10 Punkte. Übrige Chancen, plattgemachte Schneemänner und, wenn du alle zehn sammelst, übrige Zeit bringen Bonuspunkte.",nick:"Dein Spitzname",start:"Start",hint:"Pfeiltasten oder A / D zum Fahren, Leertaste zum Springen",priv:"Bitte nutze einen Spitznamen statt deines echten Namens. Dein Spitzname und dein Spielergebnis (Wünsche, Schneemänner, übrige Chancen, übrige Zeit und Punkte) werden bis zum 31. Januar 2027 für die Bestenliste in einem Google Sheet gespeichert. Wenn du es in die Top 10 schaffst, sind dein Spitzname und deine gesammelten Wünsche für alle sichtbar, die die Bestenliste öffnen, auch auf einem Bildschirm. Das Spiel wird bei GitHub gehostet; GitHub und Google (USA) erhalten beim Spielen deine IP-Adresse.",privlink:"Datenschutzerklärung",foot:"Frohe Feiertage von der SafeDriver Group",goal:"Pack alle zehn Geschenke aus, bevor die Zeit abläuft.",progress:n=>n+" von 10 Wünschen ausgepackt.",win:"Du hast alle zehn ausgepackt. Frohe Weihnachten und ein gutes neues Jahr von uns allen bei der SafeDriver Group.",time:"Die Zeit ist um!",out:"Keine Chancen mehr!",count:n=>"Du hast "+n+" von 10 Wünschen ausgepackt.",run:"Dieser Durchgang",result:w=>w+"/10 Wünsche",runres:(w,p)=>w+"/10 Wünsche · "+p+" Punkte",rank:(r,t)=>"Dein Rang: "+r+" von "+t+" Spielern",lb:"Bestenliste",lbopen:"Bestenliste",lbtitle:"Top 10",back:"Zurück",empty:"Noch keine Ergebnisse. Sei der oder die Erste!",updated:"Aktualisiert",notsaved:"Dein Ergebnis wurde nicht gespeichert. Bitte warte zwischen zwei Spielen ein paar Sekunden.",lbload:"Bestenliste wird geladen…",lberr:"Die Bestenliste ist gerade nicht verfügbar.",local:"Punkte werden nur auf diesem Gerät gespeichert.",wishes:n=>"Deine Wünsche ("+n+")",again:"Nochmal spielen",retry:"Nochmal versuchen",anon:"Spieler",gifts:"Geschenke"}};
 const L=(k,...a)=>{const v=I[lang][k];return typeof v==="function"?v(...a):v};
 const wish=i=>(lang==="de"?WISHES_DE:WISHES)[i];
 function setLang(l){
@@ -268,7 +287,7 @@ function hit(b){
   setTimeout(()=>bubble(b),400);
   if(got.length===N){over=true;setTimeout(()=>end(true),3200)}
 }
-const LB_URL="https://docs.google.com/spreadsheets/d/1becjzPAuzGVx57KZXURCqFu8w69JX3Ed_7kpHepu0qY/edit?gid=50883693#gid=50883693";
+const LB_URL="https://script.google.com/macros/s/AKfycbzuqVeOPK3FV7P9cHvderik6IhzhBKPq7hYBw-Y2n9PvA1LxBn7j5upcdusD4GSzEljMA/exec";
 const PRIVACY_URL="";
 const LK="sdg-xmas-lb3";
 const local=()=>{try{return JSON.parse(localStorage.getItem(LK))||[]}catch(e){return[]}};
@@ -281,10 +300,10 @@ function agg(rows){
 function renderLb(res){
   const box=document.getElementById("lb");
   if(!box)return;
-  if(!res||!res.top||!res.rank){box.innerHTML="<p>"+L("lberr")+"</p>";return}
+  if(!res||!res.top){box.innerHTML="<p>"+L("lberr")+"</p>";return}
   const me=nick.toLowerCase();
   const row=(r,x,m)=>"<li"+(m?" class=me":"")+"><span>"+r+".</span><span>"+esc(String(x.n))+"</span><b>"+L("result",Number(x.w)||0)+"</b></li>";
-  let h="<p class=rank>"+L("rank",res.rank,res.total)+"</p><h3>"+L("lb")+"</h3><ol class=lb>"+res.top.map((x,i)=>row(i+1,x,String(x.n).toLowerCase()===me)).join("");
+  let h=(res.rank?"<p class=rank>"+L("rank",res.rank,res.total)+"</p>":"<p class=rank>"+L("notsaved")+"</p>")+"<h3>"+L("lb")+"</h3><ol class=lb>"+res.top.map((x,i)=>row(i+1,x,String(x.n).toLowerCase()===me)).join("");
   if(res.rank>res.top.length)h+="<li class=gap><span>…</span></li>"+row(res.rank,{n:nick,w:res.bw},1);
   box.innerHTML=h+"</ol>"+(LB_URL?"":"<p class=note>"+L("local")+"</p>");
 }
@@ -298,7 +317,7 @@ async function submit(run){
       try{localStorage.setItem(LK,JSON.stringify(all))}catch(e){}
       res={top:all.slice(0,10),total:all.length,rank:i+1,bw:all[i].w};
     }
-  }catch(e){res=null}
+  }catch(e){console.error("Leaderboard:",e);res=null}
   renderLb(res);
 }
 function end(win){
@@ -493,7 +512,25 @@ document.getElementById("start").onclick=go;
 nickEl.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")go()});
 document.getElementById("len").onclick=()=>setLang("en");
 document.getElementById("lde").onclick=()=>setLang("de");
-reset();setLang(lang);requestAnimationFrame(loop);
+const lbBody=document.getElementById("lbbody"),lbStamp=document.getElementById("lbstamp");
+const boardMode=/^#board/.test(location.hash);
+async function fetchTop(){
+  if(LB_URL)return await(await fetch(LB_URL,{credentials:"omit",referrerPolicy:"no-referrer"})).json();
+  const all=agg(local());return{top:all.slice(0,10),total:all.length};
+}
+async function loadBoard(){
+  let res;
+  try{res=await fetchTop()}catch(e){console.error("Leaderboard:",e);res=null}
+  if(!res||!res.top){lbBody.innerHTML="<p>"+L("lberr")+"</p>";return}
+  lbBody.innerHTML=res.top.length?"<ol class=lb>"+res.top.map((x,i)=>"<li><span>"+(i+1)+".</span><span>"+esc(String(x.n))+"</span><b>"+L("result",Number(x.w)||0)+"</b></li>").join("")+"</ol>":"<p>"+L("empty")+"</p>";
+  lbStamp.textContent=L("updated")+" "+new Date().toLocaleTimeString(lang==="de"?"de-DE":"en-GB",{hour:"2-digit",minute:"2-digit"})+(LB_URL?"":" · "+L("local"));
+}
+function showBoard(on){document.body.classList.toggle("lbshow",on);if(on)loadBoard()}
+document.getElementById("lbopen").onclick=()=>showBoard(true);
+document.getElementById("lbback").onclick=()=>showBoard(false);
+reset();setLang(lang);
+if(boardMode){document.body.classList.add("boardmode");const m=location.hash.match(/-(de|en)$/);if(m)setLang(m[1]);showBoard(true);setInterval(loadBoard,30000)}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
